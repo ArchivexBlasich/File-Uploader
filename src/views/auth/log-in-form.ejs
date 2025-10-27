@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Uploader</title>
+  <link rel="stylesheet" href="/index.css">
+</head>
+<body>
+  <%- include("../partials/error") %>
+  
+  <form action="<%= routes.LOG_IN %>" method="post">
+    <label for="email">Email: </label>
+    <input type="email" name="email" id="email" required>
+
+    <label for="password">Password: </label>
+    <input type="password" name="password" id="password" minlength="8" required>
+
+    <button type="submit">Log in</button>
+    <p>Don't have an account? <a href="<%= routes.SIGN_UP %>">Sign Up</a></p>
+  </form>
+</body>
+</html>
