@@ -5,6 +5,7 @@ import { authSchema, loginSchema, RENDER } from '../models';
 import { prisma } from '../db/prismaPool';
 import 'express-session';
 import { ROUTE } from '../models/routes';
+import { Prisma } from '../generated/prisma/client';
 
 declare module 'express-session' {
   interface SessionData {
@@ -30,6 +31,15 @@ class Auth {
       });
       res.redirect(ROUTE.LOG_IN);
     } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2002') {
+          res.status(409).render(RENDER.SIGN_UP, {
+            errors: [{ message: 'An account with this email already exists.' }],
+            routes: ROUTE,
+          });
+          return;
+        }
+      }
       next(error);
     }
   }

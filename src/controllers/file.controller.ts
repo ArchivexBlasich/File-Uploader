@@ -1,4 +1,5 @@
 import { type Request, type Response } from 'express';
+import multer from 'multer';
 import { RENDER, ROUTE } from '../models';
 
 class File {
@@ -19,4 +20,16 @@ class File {
   };
 }
 
-export { File };
+/*
+Config of middleware that handle file form upload
+*/
+const storage = multer.diskStorage({
+  destination: 'uploads/',
+  filename(req, file, cb) {
+    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1E9)}`;
+    cb(null, `${file.fieldname}-${uniqueSuffix}`);
+  },
+});
+const uploadMiddleware = multer({ storage });
+
+export { File, uploadMiddleware };
