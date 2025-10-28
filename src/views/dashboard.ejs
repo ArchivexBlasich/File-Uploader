@@ -1,14 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>File Uploader</title>
-  <link rel="stylesheet" href="/index.css">
-</head>
-<body>
-  <h1>Dashboard</h1>
-  <a href="<%= routes.LOG_OUT %>">Log out</a>
-  <a href="<%= routes.FILE_UPLOAD %>">Upload File</a>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Uploader</title>
+    <link rel="stylesheet" href="/index.css" />
+  </head>
+  <body>
+    <h1>Dashboard</h1>
+    <a href="<%= routes.LOG_OUT %>">Log out</a>
+    <a href="<%= routes.UPLOAD_FILE %>">Upload File</a>
+    <a href="<%= routes.NEW_FOLDER %>">New Folder</a>
+
+    <main class="container">
+      <% for(const folder of folders) { %>
+      <article class="folder">
+        <div class="folder-name">
+          <img
+            src="assets/folder_24dp_75FBFD_FILL0_wght400_GRAD0_opsz24.svg"
+            alt="Folder Icon"
+          />
+          <%= folder.name %>
+        </div>
+        <div class="folder-edit-delete">
+          <form
+            action="<%= routes.UPDATE_FOLDER %>/<%= folder.id %>"
+            method="get"
+          >
+            <button type="submit">
+              <a href="<%= routes.UPDATE_FOLDER %>">
+                <img
+                  src="assets/edit_24dp_75FB4C_FILL0_wght400_GRAD0_opsz24.svg"
+                  alt="Edit Icon"
+                />
+              </a>
+            </button>
+          </form>
+
+          <form
+            action="<%= routes.FOLDER %>/<%= folder.id %>"
+            method="post"
+            class="delete-form"
+          >
+            <input type="hidden" name="_method" value="DELETE" />
+            <button type="submit">
+              <img
+                src="assets/delete_24dp_EA3323_FILL0_wght400_GRAD0_opsz24.svg"
+                alt="Delete Icon"
+              />
+            </button>
+          </form>
+        </div>
+      </article>
+      <% } %>
+    </main>
+
+    <script>
+      const deleteForms = document.querySelectorAll('.delete-form');
+
+      deleteForms.forEach((form) => {
+        form.addEventListener('submit', function (event) {
+          const isConfirmed = confirm(
+            'Are you sure you want to delete this folder?'
+          );
+          if (!isConfirmed) {
+            event.preventDefault();
+          }
+        });
+      });
+    </script>
+  </body>
 </html>

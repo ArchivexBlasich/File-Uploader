@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Uploader</title>
+  <link rel="stylesheet" href="/index.css">
+</head>
+<body>
+  <%- include("../partials/error") %>
+  
+  <form action="<%= routes.FOLDER %>/<%= id %>" method="post">
+    <input type="hidden" name="_method" value="PATCH">
+
+    <label for="folderName">New Folder Name: </label>
+    <input type="text" name="folderName" id="folderName" required>
+
+    <button type="submit">Update</button>
+  </form>
+
+  <a href="<%= routes.DASHBOARD %>">Go back</a>
+</body>
+</html>

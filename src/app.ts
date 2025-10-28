@@ -6,7 +6,7 @@ import passport from 'passport';
 import methodOverride from 'method-override';
 import { PrismaSessionStore } from '@quixo3/prisma-session-store';
 import {
-  authRouter, dashboardRouter, fileRouter,
+  authRouter, dashboardRouter, fileRouter, folderRouter,
 } from './routes';
 import { initializePassport } from './configs/passport.config';
 import { prisma } from './db/prismaPool';
@@ -63,6 +63,7 @@ app.use(Auth.isAuth);
 
 app.use('/dashboard', dashboardRouter);
 app.use('/files', fileRouter);
+app.use('/folder', folderRouter);
 
 app.use((req: Request, res: Response) => {
   res.status(404).send('Sorry, the requested resource was not found.');

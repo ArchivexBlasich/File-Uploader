@@ -15,16 +15,50 @@ datasource db {
 }
 
 model User {
-  id String @id @default(uuid())
+  id        String @id @default(uuid())
   firstName String @db.VarChar(255)
-  lastName String @db.VarChar(255)
-  email String @db.VarChar(255) @unique
-  password String @db.VarChar(255)
+  lastName  String @db.VarChar(255)
+  email     String @unique @db.VarChar(255)
+  password  String @db.VarChar(255)
+
+  createdAt DateTime @default(now())
+
+  folders Folder[]
+  files   File[]
+}
+
+model Folder {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  parent   Folder?  @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  parentId String?
+  children Folder[] @relation("FolderHierarchy")
+
+  files File[]
+}
+model File {
+  id         String   @id @default(cuid())
+  name       String
+  /* storageUrl String */ //TODO
+  sizeBytes  Int
+  mimeType   String
+  createdAt  DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  folderId String?
+  folder   Folder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
 }
 
 model Session {
   id        String   @id
   sid       String   @unique
   data      String   @db.VarChar(255)
-  expiresAt   DateTime
+  expiresAt DateTime
 }

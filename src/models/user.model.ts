@@ -31,7 +31,7 @@ export const authSchema = pipe(
 );
 
 export type User = Omit<InferInput<typeof authSchema>, 'confirm_password'> & {
-  id: number;
+  id: string;
 };
 
 export const loginSchema = object({
