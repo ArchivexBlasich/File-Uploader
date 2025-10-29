@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Uploader</title>
+    <link rel="stylesheet" href="/index.css" />
+  </head>
+  <body>
+    <header>
+      <h1><%= title %></h1>
+      <a href="<%= routes.LOG_OUT %>">Log out</a>
+    </header>
+
+    <button onclick="showCreateForm()">New Folder</button>
+    <div
+      id="create-form-modal"
+      style="
+        display: none;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        margin-top: 15px;
+      "
+    >
+      <form action="<%= routes.FOLDERS %>" method="POST">
+        <h3>Create New Folder</h3>
+
+        <label for="folderName">Name: </label>
+        <input type="text" name="folderName" id="folderName" required />
+
+        <input
+          type="hidden"
+          name="currentFolder"
+          value="<%= currentFolder ? currentFolder.id : '' %>"
+        />
+
+        <button type="submit">Create</button>
+
+        <button type="button" style="color: red" onclick="hideCreateForm()">
+          Cancel
+        </button>
+
+        <%- include("partials/error") %>
+      </form>
+    </div>
+
+    <% if (!isRoot) { %>
+    <a
+      href="<%= routes.FOLDERS %><%= currentFolder.parentId ? `/${currentFolder.parentId}` : '' %>"
+      >Go Back</a
+    >
+    <% } %>
+
+    <main class="container">
+      <% for(const folder of folders) { %>
+      <article class="folder">
+        <a href="<%= routes.FOLDERS %>/<%= folder.id %>" class="folder-name">
+          <div>
+            <img
+              src="/assets/folder_24dp_75FBFD_FILL0_wght400_GRAD0_opsz24.svg"
+              alt="Folder Icon"
+            />
+            <%= folder.name %>
+          </div>
+        </a>
+        <div class="folder-edit-delete">
+          <form
+            action="<%= routes.UPDATE_FOLDER %>/<%= folder.id %>"
+            method="get"
+          >
+            <button type="submit">
+              <a href="<%= routes.UPDATE_FOLDER %>">
+                <img
+                  src="/assets/edit_24dp_75FB4C_FILL0_wght400_GRAD0_opsz24.svg"
+                  alt="Edit Icon"
+                />
+              </a>
+            </button>
+          </form>
+
+          <form
+            action="<%= routes.FOLDERS %>/<%= folder.id %>"
+            method="post"
+            class="delete-form"
+          >
+            <input type="hidden" name="_method" value="DELETE" />
+            <button type="submit">
+              <img
+                src="/assets/delete_24dp_EA3323_FILL0_wght400_GRAD0_opsz24.svg"
+                alt="Delete Icon"
+              />
+            </button>
+          </form>
+        </div>
+      </article>
+
+      <% } %> <% for(const file of files) { %>
+      <article class="files">
+        <div>
+          <img
+            src="/assets/docs_24dp_FB00FF_FILL0_wght400_GRAD0_opsz24.svg"
+            alt="Docs Icon"
+          />
+          <%= file.name %>
+        </div>
+      </article>
+      <% } %>
+
+      <form
+        action="<%= routes.UPLOAD_FILE %>"
+        method="post"
+        enctype="multipart/form-data"
+      >
+        <h3>Upload File</h3>
+
+        <label for="file">Select a file: </label>
+        <input type="file" id="file" name="file" />
+
+        <input
+          type="hidden"
+          name="currentFolder"
+          value="<%= currentFolder ? currentFolder.id : '' %>"
+        />
+
+        <button type="submit">Upload</button>
+      </form>
+    </main>
+
+    <script>
+      const deleteForms = document.querySelectorAll('.delete-form');
+
+      deleteForms.forEach((form) => {
+        form.addEventListener('submit', function (event) {
+          const isConfirmed = confirm(
+            'Are you sure you want to delete this folder?'
+          );
+          if (!isConfirmed) {
+            event.preventDefault();
+          }
+        });
+      });
+
+      function showCreateForm() {
+        document.getElementById('create-form-modal').style.display = 'block';
+      }
+
+      function hideCreateForm() {
+        document.getElementById('create-form-modal').style.display = 'none';
+      }
+    </script>
+  </body>
+</html>

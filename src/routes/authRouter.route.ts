@@ -7,7 +7,7 @@ const authRouter = Router();
 
 authRouter.get('/', (req, res, next) => {
   if (req.isAuthenticated()) {
-    res.redirect(ROUTE.DASHBOARD);
+    res.redirect(ROUTE.FOLDERS);
     return;
   }
 
@@ -21,8 +21,8 @@ authRouter.post(
   '/log-in',
   Auth.logInUserValidation,
   passport.authenticate('local', {
-    successRedirect: '/dashboard',
-    failureRedirect: '/auth/log-in',
+    successRedirect: ROUTE.FOLDERS,
+    failureRedirect: ROUTE.LOG_IN,
   }),
 );
 authRouter.get('/log-out', Auth.getLogOut);

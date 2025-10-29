@@ -17,8 +17,19 @@ body {
   padding: 2rem 1rem;
 }
 
+header {
+  min-width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
+
+  & a {
+    margin-left: auto;
+  }
+}
+
 main {
-  min-width: 90vw;
+  min-width: 100%;
 
   display: flex;
   flex-direction: column;
@@ -26,7 +37,17 @@ main {
   align-items: center;
   
   & article {
+    padding: 0;
     max-height: max-content;
+    cursor: pointer;
+    transform: translateY(0);
+
+    transition: transform box-shadow 0.5s ease-in-out;
+  }
+
+  & article:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
   }
 }
 
@@ -37,10 +58,21 @@ main {
 
   & .folder-name {
     margin-right: auto;
+    width: 100%;
 
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 0.2rem;
+
+    & div {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  & .folder-name:hover {
+    color: yellow;
   }
 
   & .folder-edit-delete {
@@ -62,6 +94,16 @@ main {
     align-self: center;
     padding: 0;
     margin: 0;
+  }
+}
+
+.files {
+  padding: 0.5rem;
+
+  & > div {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
   }
 }
 

@@ -6,6 +6,63 @@ import {
 import { prisma } from '../db/prismaPool';
 
 class Folder {
+  static async get(req: Request, res: Response, next: NextFunction) {
+    const authReq = req as AuthenticatedRequest;
+
+    if (!authReq.user) {
+      res.redirect(ROUTE.LOG_IN);
+      return;
+    }
+
+    try {
+      if (!req.params.id) {
+        const userWithRootItems = await prisma.user.findUnique({
+          where: { id: authReq.user.id },
+          include: {
+            folders: {
+              where: { parentId: null },
+            },
+            files: {
+              where: { folderId: null },
+            },
+          },
+        });
+        res.render(RENDER.FOLDERS, {
+          title: 'Root',
+          folders: userWithRootItems?.folders || [],
+          routes: ROUTE,
+          currentFolder: null,
+          isRoot: true,
+          files: userWithRootItems?.files || [],
+        });
+      } else {
+        const folder = await prisma.folder.findUnique({
+          where: {
+            id: req.params.id,
+            userId: authReq.user.id,
+          },
+          include: {
+            children: true,
+            files: true,
+          },
+        });
+
+        res.render(RENDER.FOLDERS, {
+          title: folder?.name,
+          folders: folder?.children || [],
+          routes: ROUTE,
+          currentFolder: folder,
+          isRoot: false,
+          files: folder?.files || [],
+        });
+      }
+    } catch (error) {
+      console.error('Error creating the folder:', error);
+
+      next(error);
+    }
+  }
+
   static async post(req: Request, res: Response, next: NextFunction) {
     const authReq = req as AuthenticatedRequest;
 
@@ -19,10 +76,11 @@ class Folder {
         data: {
           name: req.body.folderName,
           userId: authReq.user?.id,
+          parentId: req.body.currentFolder || null,
         },
       });
 
-      res.redirect(ROUTE.DASHBOARD);
+      res.redirect(`${ROUTE.FOLDERS}${(req.body.currentFolder) ? `/${req.body.currentFolder}` : ''}`);
     } catch (error) {
       console.error('Error creating the folder:', error);
 
@@ -48,7 +106,7 @@ class Folder {
           name: req.body.folderName,
         },
       });
-      res.redirect(ROUTE.DASHBOARD);
+      res.redirect('back');
     } catch (error) {
       console.error('Error updating folder name:', error);
 
@@ -65,26 +123,20 @@ class Folder {
     }
 
     try {
-      const _deletedFolder = await prisma.folder.delete({
+      const deletedFolder = await prisma.folder.delete({
         where: {
           id: req.params.id,
           userId: authReq.user.id,
         },
       });
 
-      res.redirect(ROUTE.DASHBOARD);
+      res.redirect(`${ROUTE.FOLDERS}${(deletedFolder.parentId) ? `/${deletedFolder.parentId}` : ''}`);
     } catch (error) {
       console.error(`Error deleting folder ${req.params.id}:`, error);
 
       next(error);
     }
   }
-
-  static New = {
-    get(req: Request, res: Response) {
-      res.render(RENDER.NEW_FOLDER, { routes: ROUTE });
-    },
-  };
 
   static Update = {
     get(req: Request, res: Response) {
@@ -96,7 +148,7 @@ class Folder {
     const result = safeParse(folderSchema, req.body);
 
     if (!result.success) {
-      res.render(RENDER.NEW_FOLDER, { errors: result.issues, routes: ROUTE });
+      res.redirect(`${ROUTE.FOLDERS}${(req.body.currentFolder) ? `/${req.body.currentFolder}` : ''}`);
       return;
     }
     next();

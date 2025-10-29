@@ -1,12 +1,12 @@
-const folder = '/folder';
+const folder = '/folders';
+const files = '/files';
 
 export const ROUTE = {
   SIGN_UP: '/sign-up',
-  DASHBOARD: '/dashboard',
   LOG_IN: '/log-in',
   LOG_OUT: '/log-out',
-  UPLOAD_FILE: '/files/upload',
-  NEW_FOLDER: `${folder}/new`,
-  FOLDER: folder,
+  FILES: files,
+  UPLOAD_FILE: `${files}/upload`,
+  FOLDERS: folder,
   UPDATE_FOLDER: `${folder}/update`,
 };
