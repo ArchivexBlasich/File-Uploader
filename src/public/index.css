@@ -39,7 +39,6 @@ main {
   & article {
     padding: 0;
     max-height: max-content;
-    cursor: pointer;
     transform: translateY(0);
 
     transition: transform box-shadow 0.5s ease-in-out;
@@ -99,12 +98,39 @@ main {
 
 .files {
   padding: 0.5rem;
+  display: flex;
+
 
   & > div {
     display: flex;
     justify-content: flex-start;
     align-items: center;
   }
+
+  & form {
+    background: none;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    align-self: center;
+    padding: 0;
+    margin: 0;
+  }
+
+  .file-info {
+    margin-left: auto;
+
+    & button {
+      background: none;
+      border: none;
+    }
+  }
+}
+
+.go-back {
+  padding: 0;
+  display: flex;
+  justify-content: center;
 }
 
 h1,

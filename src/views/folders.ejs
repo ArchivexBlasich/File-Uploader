@@ -46,10 +46,12 @@
     </div>
 
     <% if (!isRoot) { %>
-    <a
-      href="<%= routes.FOLDERS %><%= currentFolder.parentId ? `/${currentFolder.parentId}` : '' %>"
-      >Go Back</a
-    >
+    <article class="go-back">
+      <a
+        href="<%= routes.FOLDERS %><%= currentFolder.parentId ? `/${currentFolder.parentId}` : '' %>"
+        >Go Back</a
+      >
+    </article>
     <% } %>
 
     <main class="container">
@@ -104,28 +106,38 @@
           />
           <%= file.name %>
         </div>
+        <div class="file-info">
+          <form action="<%= routes.FILES %>/<%= file.id %>" method="GET">
+            <button>
+              <img
+                src="/assets/info_24dp_FBC709_FILL0_wght400_GRAD0_opsz24.svg"
+                alt="Info Icon"
+              />
+            </button>
+          </form>
+        </div>
       </article>
       <% } %>
-
-      <form
-        action="<%= routes.UPLOAD_FILE %>"
-        method="post"
-        enctype="multipart/form-data"
-      >
-        <h3>Upload File</h3>
-
-        <label for="file">Select a file: </label>
-        <input type="file" id="file" name="file" />
-
-        <input
-          type="hidden"
-          name="currentFolder"
-          value="<%= currentFolder ? currentFolder.id : '' %>"
-        />
-
-        <button type="submit">Upload</button>
-      </form>
     </main>
+
+    <form
+      action="<%= routes.UPLOAD_FILE %>"
+      method="post"
+      enctype="multipart/form-data"
+    >
+      <h3>Upload File</h3>
+
+      <label for="file">Select a file: </label>
+      <input type="file" id="file" name="file" accept="application/pdf,image/*"/>
+
+      <input
+        type="hidden"
+        name="currentFolder"
+        value="<%= currentFolder ? currentFolder.id : '' %>"
+      />
+
+      <button type="submit">Upload</button>
+    </form>
 
     <script>
       const deleteForms = document.querySelectorAll('.delete-form');

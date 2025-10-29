@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Uploader</title>
+    <link rel="stylesheet" href="/index.css" />
+  </head>
+  <body>
+    <header>
+      <h1><%= file.name %></h1>
+      <a href="<%= routes.LOG_OUT %>">Log out</a>
+    </header>
+
+    <article class="go-back">
+      <a
+        href="<%= routes.FOLDERS %><%= file.folderId ? `/${file.folderId}` : '' %>"
+        >Go Back</a
+      >
+    </article>
+
+    <main class="container">
+      <img
+        src="/assets/docs_24dp_FB00FF_FILL0_wght400_GRAD0_opsz24.svg"
+        alt="Docs Icon"
+      />
+      <p><strong>Name: </strong><%= file.name %></p>
+      <p><strong>Size: </strong><%= file.sizeBytes %> Bytes</p>
+      <p><strong>Uploaded: </strong><%= formatTimestamp(file.createdAt) %></p>
+      <p><strong>Type: </strong><%= file.mimeType %></p>
+      <p><strong>URL: </strong><a href="<%= file.storageUrl %>">Click here to see your file</a></p>
+    </main>
+  </body>
+</html>

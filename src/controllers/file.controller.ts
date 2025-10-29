@@ -1,22 +1,41 @@
 import { type NextFunction, type Request, type Response } from 'express';
-import multer from 'multer';
-import { ROUTE, type AuthenticatedRequest } from '../models';
+import { unlink, readFileSync } from 'node:fs';
+import { extname } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { supabase } from '../configs/supabase';
+import { RENDER, ROUTE, type AuthenticatedRequest } from '../models';
 import { prisma } from '../db/prismaPool';
+import { formatTimestamp } from '../utils/formatDate';
 
-/*
-{
-  fieldname: "file",
-  originalname: "CV.pdf",
-  encoding: "7bit",
-  mimetype: "application/pdf",
-  destination: "uploads/",
-  filename: "file-1761695642233-763330902",
-  path: "uploads/file-1761695642233-763330902",
-  size: 123913,
-}
-*/
-
+const BUCKET_NAME = 'file_uploader';
 class File {
+  static async get(req: Request, res: Response, next: NextFunction) {
+    const authReq = req as AuthenticatedRequest;
+
+    if (!authReq.user) {
+      res.redirect(ROUTE.LOG_IN);
+    }
+
+    try {
+      const file = await prisma.file.findUnique({
+        where: {
+          id: req.params.id,
+          userId: authReq.user?.id,
+        },
+      });
+
+      res.render(RENDER.FILES, {
+        routes: ROUTE,
+        file,
+        formatTimestamp,
+      });
+    } catch (error) {
+      console.error('Error creating the file:', error);
+
+      next(error);
+    }
+  }
+
   static Upload = {
 
     async post(req: Request, res: Response, next: NextFunction) {
@@ -33,6 +52,31 @@ class File {
       }
 
       try {
+        const fileContent = readFileSync(req.file!.path);
+
+        const fileExt = extname(req.file!.originalname);
+        const uniqueStorageName = `${randomUUID()}${fileExt}`;
+
+        const { data, error } = await supabase.storage
+          .from(BUCKET_NAME)
+          .upload(uniqueStorageName, fileContent, {
+            contentType: req.file!.mimetype,
+            upsert: false,
+          });
+
+        if (error) {
+          console.error(error);
+        }
+
+        const expiresIn = 60 * 60 * 24 * 365;
+        const { data: signedUrlData, error: signedUrlError } = await supabase.storage
+          .from(BUCKET_NAME)
+          .createSignedUrl(uniqueStorageName, expiresIn);
+
+        if (signedUrlError) {
+          console.error(signedUrlError);
+        }
+
         const _newFile = await prisma.file.create({
           data: {
             name: req.file.originalname,
@@ -40,33 +84,25 @@ class File {
             sizeBytes: req.file.size,
             folderId: req.body.currentFolder || null,
             userId: authReq.user.id,
+            storageUrl: signedUrlData!.signedUrl,
+            storage_key: uniqueStorageName,
           },
         });
 
+        unlink(req.file.path, (err) => {
+          if (err) {
+            console.error('Error deleting file:', err);
+            throw err;
+          }
+        });
         res.redirect(`${ROUTE.FOLDERS}${(req.body.currentFolder) ? `/${req.body.currentFolder}` : ''}`);
       } catch (error) {
         console.error('Error creating the file:', error);
 
         next(error);
       }
-
-      console.warn(req.file);
-      console.warn(req.body.currentFolder);
-      res.redirect(`${ROUTE.FOLDERS}${(req.body.currentFolder) ? `/${req.body.currentFolder}` : ''}`);
     },
   };
 }
 
-/*
-Config of middleware that handle file form upload
-*/
-const storage = multer.diskStorage({
-  destination: 'uploads/',
-  filename(req, file, cb) {
-    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1E9)}`;
-    cb(null, `${file.fieldname}-${uniqueSuffix}`);
-  },
-});
-const uploadMiddleware = multer({ storage });
-
-export { File, uploadMiddleware };
+export { File };

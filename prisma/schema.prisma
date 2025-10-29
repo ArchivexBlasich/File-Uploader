@@ -44,10 +44,11 @@ model Folder {
 model File {
   id         String   @id @default(cuid())
   name       String
-  /* storageUrl String */ //TODO
+  storageUrl String
   sizeBytes  Int
   mimeType   String
   createdAt  DateTime @default(now())
+  storage_key String
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
