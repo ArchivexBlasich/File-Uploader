@@ -1,3 +1,7 @@
+# DB Diagram
+
+![DB_diagram](./File_Uploader.drawio.png)
+
 ## Installation
 
 Install dependencies:
