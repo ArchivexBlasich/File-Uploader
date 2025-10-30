@@ -97,7 +97,7 @@ class Folder {
     }
 
     try {
-      const _updatedFolder = await prisma.folder.update({
+      const updatedFolder = await prisma.folder.update({
         where: {
           id: req.params.id,
           userId: authReq.user.id,
@@ -106,7 +106,7 @@ class Folder {
           name: req.body.folderName,
         },
       });
-      res.redirect('back');
+      res.redirect(`${ROUTE.FOLDERS}${(updatedFolder.parentId) ? `/${updatedFolder.parentId}` : ''}`);
     } catch (error) {
       console.error('Error updating folder name:', error);
 
